@@ -3,14 +3,34 @@
 import { useAtom, useSetAtom } from "jotai";
 import { format } from "date-fns";
 import DOMPurify from "isomorphic-dompurify";
-import { Archive, Trash2, MailOpen, Reply } from "lucide-react";
+import {
+  Archive,
+  ArchiveX,
+  Clock,
+  Forward,
+  MoreVertical,
+  Reply,
+  ReplyAll,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { selectedEmailIdAtom, emailsAtom } from "@/store/mail-atoms";
 import { useEmailDetail } from "@/hooks/use-email-detail";
 import { DeliveryBadge } from "./delivery-badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function EmailDetail() {
   const [selectedId, setSelectedId] = useAtom(selectedEmailIdAtom);
@@ -19,24 +39,28 @@ export function EmailDetail() {
 
   if (!selectedId) {
     return (
-      <div className="flex h-full items-center justify-center text-muted-foreground">
-        <p className="text-sm">Select an email to view</p>
+      <div className="flex h-full flex-col">
+        <div className="p-8 text-center text-muted-foreground">
+          No message selected
+        </div>
       </div>
     );
   }
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center text-muted-foreground">
-        <p className="text-sm">Loading…</p>
+      <div className="flex h-full flex-col">
+        <div className="p-8 text-center text-muted-foreground">Loading…</div>
       </div>
     );
   }
 
   if (!detail) {
     return (
-      <div className="flex h-full items-center justify-center text-muted-foreground">
-        <p className="text-sm">Email not found</p>
+      <div className="flex h-full flex-col">
+        <div className="p-8 text-center text-muted-foreground">
+          Email not found
+        </div>
       </div>
     );
   }
@@ -61,57 +85,123 @@ export function EmailDetail() {
     ? DOMPurify.sanitize(detail.bodyHtml)
     : null;
 
+  const initials = detail.from
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex h-full flex-col">
       {/* Toolbar */}
-      <div className="flex items-center gap-1 px-4 py-2 border-b border-border">
-        <Button variant="ghost" size="sm" onClick={() => toast.info("Archive not implemented")}>
-          <Archive className="h-4 w-4" />
-          <span className="sr-only">Archive</span>
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => toast.info("Trash not implemented")}>
-          <Trash2 className="h-4 w-4" />
-          <span className="sr-only">Trash</span>
-        </Button>
-        <Button variant="ghost" size="sm" onClick={handleMarkUnread}>
-          <MailOpen className="h-4 w-4" />
-          <span className="sr-only">Mark Unread</span>
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => toast.info("Reply not implemented")}>
-          <Reply className="h-4 w-4" />
-          <span className="sr-only">Reply</span>
-        </Button>
+      <div className="flex items-center p-2">
+        <div className="flex items-center gap-2">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Archive className="h-4 w-4" />
+                <span className="sr-only">Archive</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Archive</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <ArchiveX className="h-4 w-4" />
+                <span className="sr-only">Move to junk</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Move to junk</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Trash2 className="h-4 w-4" />
+                <span className="sr-only">Move to trash</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Move to trash</TooltipContent>
+          </Tooltip>
+          <Separator orientation="vertical" className="mx-1 h-6" />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Clock className="h-4 w-4" />
+                <span className="sr-only">Snooze</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Snooze</TooltipContent>
+          </Tooltip>
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Reply className="h-4 w-4" />
+                <span className="sr-only">Reply</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Reply</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <ReplyAll className="h-4 w-4" />
+                <span className="sr-only">Reply all</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Reply all</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Forward className="h-4 w-4" />
+                <span className="sr-only">Forward</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Forward</TooltipContent>
+          </Tooltip>
+        </div>
+        <Separator orientation="vertical" className="mx-2 h-6" />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon">
+              <MoreVertical className="h-4 w-4" />
+              <span className="sr-only">More</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={handleMarkUnread}>
+              Mark as unread
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
+      <Separator />
 
-      <ScrollArea className="flex-1">
-        <div className="p-6 space-y-4">
-          {/* Subject */}
-          <h1 className="text-xl font-semibold">{detail.subject}</h1>
-
-          {/* Meta */}
-          <div className="space-y-1 text-sm">
-            <div className="flex items-center gap-2">
-              <span className="text-muted-foreground w-12">From</span>
-              <span>{detail.from}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-muted-foreground w-12">To</span>
-              <span>{detail.to.join(", ")}</span>
-            </div>
-            {detail.cc.length > 0 && (
-              <div className="flex items-center gap-2">
-                <span className="text-muted-foreground w-12">Cc</span>
-                <span>{detail.cc.join(", ")}</span>
+      {/* Content */}
+      <div className="flex flex-1 flex-col overflow-auto">
+        {/* Header */}
+        <div className="flex items-start p-4">
+          <div className="flex items-start gap-4 text-sm">
+            <Avatar>
+              <AvatarFallback>{initials}</AvatarFallback>
+            </Avatar>
+            <div className="grid gap-1">
+              <div className="font-semibold">{detail.from}</div>
+              <div className="line-clamp-1 text-xs">{detail.subject}</div>
+              <div className="line-clamp-1 text-xs">
+                <span className="font-medium">To:</span>{" "}
+                {detail.to.join(", ")}
               </div>
-            )}
-            <div className="flex items-center gap-2">
-              <span className="text-muted-foreground w-12">Date</span>
-              <span>{format(new Date(detail.createdAt), "PPp")}</span>
             </div>
           </div>
-
-          {/* Status row */}
-          <div className="flex items-center gap-3">
+          <div className="ml-auto flex flex-col items-end gap-1">
+            <div className="text-xs text-muted-foreground">
+              {format(new Date(detail.createdAt), "PPpp")}
+            </div>
             <DeliveryBadge status={detail.deliveryStatus} />
             {detail.openCount > 0 && (
               <span className="text-xs text-muted-foreground">
@@ -119,28 +209,24 @@ export function EmailDetail() {
                 {format(new Date(detail.openedAt!), "EEE h:mmaaa")}
               </span>
             )}
-            {detail.clickCount > 0 && (
-              <span className="text-xs text-muted-foreground">
-                Clicked {detail.clickCount}×
-              </span>
-            )}
           </div>
+        </div>
+        <Separator />
 
-          <Separator />
-
-          {/* Body */}
+        {/* Body */}
+        <div className="flex-1 whitespace-pre-wrap p-4 text-sm">
           {sanitizedHtml ? (
             <div
-              className="prose prose-sm max-w-none dark:prose-invert"
+              className="text-sm [&_a]:text-blue-600 [&_a]:underline [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4"
               dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
             />
           ) : detail.bodyText ? (
-            <pre className="whitespace-pre-wrap text-sm font-sans">{detail.bodyText}</pre>
+            detail.bodyText
           ) : (
-            <p className="text-sm text-muted-foreground italic">No content</p>
+            <span className="text-muted-foreground italic">No content</span>
           )}
         </div>
-      </ScrollArea>
+      </div>
     </div>
   );
 }

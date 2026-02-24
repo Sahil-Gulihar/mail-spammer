@@ -1,5 +1,5 @@
-import { MailShell } from "@/components/mail/mail-shell";
+import { MailShellClient } from "@/components/mail/mail-shell-client";
 
 export default function MailPage() {
-  return <MailShell />;
+  return <MailShellClient />;
 }

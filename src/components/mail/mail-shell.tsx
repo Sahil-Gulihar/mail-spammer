@@ -12,36 +12,35 @@ import { ComposeDialog } from "./compose-dialog";
 
 export function MailShell() {
   return (
-    <>
+    <div className="flex flex-col h-screen">
       <ResizablePanelGroup
         orientation="horizontal"
-        className="h-screen"
+        className="h-full items-stretch"
       >
-        {/* Sidebar */}
-        <ResizablePanel defaultSize={15} minSize={12} maxSize={25}>
-          <div className="h-full border-r border-border">
+        <ResizablePanel defaultSize={15}>
+          <div className="flex flex-col h-full border-r">
             <Sidebar />
           </div>
         </ResizablePanel>
 
-        <ResizableHandle />
+        <ResizableHandle withHandle />
 
-        {/* Email List */}
-        <ResizablePanel defaultSize={35} minSize={20} maxSize={50}>
-          <div className="h-full border-r border-border">
+        <ResizablePanel defaultSize={35}>
+          <div className="flex flex-col h-full border-r">
             <EmailList />
           </div>
         </ResizablePanel>
 
-        <ResizableHandle />
+        <ResizableHandle withHandle />
 
-        {/* Email Detail */}
-        <ResizablePanel defaultSize={50} minSize={25}>
-          <EmailDetail />
+        <ResizablePanel defaultSize={50}>
+          <div className="h-full overflow-auto">
+            <EmailDetail />
+          </div>
         </ResizablePanel>
       </ResizablePanelGroup>
 
       <ComposeDialog />
-    </>
+    </div>
   );
 }
