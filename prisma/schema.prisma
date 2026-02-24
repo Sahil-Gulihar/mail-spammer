@@ -1,0 +1,38 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Email {
+  id             String    @id @default(cuid())
+  from           String
+  to             String
+  cc             String?
+  bcc            String?
+  replyTo        String?
+  subject        String
+  bodyHtml       String?
+  bodyText       String?
+  folder         String    @default("SENT")
+  labels         String?
+  isRead         Boolean   @default(false)
+  readAt         DateTime?
+  resendEmailId  String?   @unique
+  deliveryStatus String    @default("PENDING")
+  sentAt         DateTime?
+  deliveredAt    DateTime?
+  openedAt       DateTime?
+  openCount      Int       @default(0)
+  clickedAt      DateTime?
+  clickCount     Int       @default(0)
+  bouncedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([folder])
+  @@index([isRead])
+  @@index([resendEmailId])
+}
